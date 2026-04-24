@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVA Console — CloudConstable</title>
+  <link rel="icon" type="image/x-icon" href="./img/CloudConstableFavIcon.ico" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+
+<body>
+<div class="app-wrapper">
+
+  <!-- ── Header ─────────────────────────────────────────── -->
+  <header class="header">
+    <img class="header-logo" src="./img/CloudConstableLogo.png" alt="CloudConstable Logo" />
+    <span class="header-title">AVA Interaction Console</span>
+    <div class="header-status" id="statusIndicator">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusLabel">Connecting</span>
+    </div>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Chat -->
+    <section class="chat" id="chatBox" aria-live="polite"></section>
+
+    <!-- Controls -->
+    <div class="controls">
+
+      <button class="btn-start" id="startBtn" aria-label="Start interaction">
+        <!-- Approach icon -->
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+        <span class="btn-label">Approach</span>
+      </button>
+
+      <button class="btn-end" id="endBtn" aria-label="End interaction">
+        <!-- Leave icon -->
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12 5 19 12 12 19"/>
+        </svg>
+        <span class="btn-label">Leave</span>
+      </button>
+
+    </div>
+
+    <!-- Debug panel -->
+    <section class="debug-panel" id="debugBox" aria-label="Debug log"></section>
+
+    <!-- Metrics panel -->
+    <section class="metrics-panel" aria-label="Test metrics">
+      <h3 class="metrics-title">Test Metrics</h3>
+      <div class="metrics-table-wrapper">
+        <table class="metrics-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="metricsBody">
+            <tr>
+              <td>Connection Status</td>
+              <td id="metric-status">—</td>
+            </tr>
+            <tr>
+              <td>Request Sent At</td>
+              <td id="metric-request-sent">—</td>
+            </tr>
+            <tr>
+              <td>Response Received At</td>
+              <td id="metric-response-received">—</td>
+            </tr>
+            <tr>
+              <td>Response Time (ms)</td>
+              <td id="metric-response-time">—</td>
+            </tr>
+            <tr>
+              <td>Total Messages Sent</td>
+              <td id="metric-sent-count">0</td>
+            </tr>
+            <tr>
+              <td>Total Messages Received</td>
+              <td id="metric-received-count">0</td>
+            </tr>
+            <tr>
+              <td>Audio Chunks Sent</td>
+              <td id="metric-audio-count">0</td>
+            </tr>
+            <tr>
+              <td>Session Duration (ms)</td>
+              <td id="metric-session-duration">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
