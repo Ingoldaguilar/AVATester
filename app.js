@@ -6,6 +6,8 @@
 import { WebSocketManager } from './src/websocket.js';
 import { AudioManager }     from './src/audio.js';
 import { SpeechManager }    from './src/speech.js';
+import { Avatar3D }         from './src/avatar.js';
+import { AudioPlaybackManager } from './src/audioPlayback.js';
 import { setupUI }          from './src/ui.js';
 
 /* ── Init UI ─────────────────────────────────────────────── */
@@ -31,10 +33,27 @@ const speechManager = new SpeechManager(
   ui.log,
 );
 
+const avatar = new Avatar3D('avatarViewport');
+avatar.init().catch((error) => ui.log('Avatar load failed: ' + error.message));
+
+const audioPlayback = new AudioPlaybackManager(
+  (volume) => avatar.setLipSync(volume),
+  () => ui.setAvatarSpeaking(true),
+  () => ui.setAvatarSpeaking(false),
+  (error) => ui.log('Audio playback error: ' + error),
+);
+
 /* ── Connect ─────────────────────────────────────────────── */
-wsManager.connect('wss://ava-spain-test.azurewebsites.net/');
+const initialWsConnect = wsManager.connect('wss://ava-spain-test.azurewebsites.net/');
+if (initialWsConnect && typeof initialWsConnect.catch === 'function') {
+  initialWsConnect.catch((error) => ui.log('Initial WebSocket connect failed: ' + (error?.message || 'Unknown error')));
+} else {
+  ui.log('Initial WebSocket connect did not return a promise.');
+}
 
 /* ── Handle server messages ──────────────────────────────── */
+let avaMessageBuffer = '';
+
 function handleServerMessage(data) {
   switch (data.commandName) {
 
@@ -46,30 +65,51 @@ function handleServerMessage(data) {
       break;
 
     case 'SayMultiText':
-    case 'SayText':
       ui.setThinking(false);
+      avaMessageBuffer += (avaMessageBuffer ? ' ' : '') + data.discourseText;
       ui.appendAvaMessage(
         data.discourseText,
-        data.commandName === 'SayText',
+        false,
       );
+      break;
+
+    case 'SayText':
+      ui.setThinking(false);
+      avaMessageBuffer += (avaMessageBuffer ? ' ' : '') + data.discourseText;
+      ui.appendAvaMessage(
+        data.discourseText,
+        true,
+      );
+      audioPlayback.playText(avaMessageBuffer);
+      avaMessageBuffer = '';
       break;
   }
 }
 
 /* ── Start/End Interaction ───────────────────────────────── */
 ui.onStart(async () => {
-  ui.setThinking(false);
-  wsManager.sendJSON({ commandName: 'interactionStart', interactionSeq: Date.now() });
-  speechManager.start();
-  await audioManager.start();
-  ui.setInteractionActive(true);
-  ui.log('Interaction started - ready to listen');
+  try {
+    ui.setThinking(false);
+    if (!wsManager.ws || wsManager.ws.readyState !== WebSocket.OPEN) {
+      ui.log('Reconnecting to AVA server...');
+      await wsManager.connect('wss://ava-spain-test.azurewebsites.net/');
+    }
+    wsManager.sendJSON({ commandName: 'interactionStart', interactionSeq: Date.now() });
+    speechManager.start();
+    await audioManager.start();
+    ui.setInteractionActive(true);
+    ui.log('Interaction started - ready to listen');
+  } catch (error) {
+    ui.log('Start interaction failed: ' + (error?.message || 'Unknown error'));
+    console.error(error);
+  }
 });
 
 ui.onEnd(() => {
   ui.setThinking(false);
   wsManager.sendJSON({ commandName: 'interactionEnd' });
   speechManager.stop();
+  audioPlayback.stop();
   audioManager.stop();
   ui.setInteractionActive(false);
   ui.log('Interaction ended');

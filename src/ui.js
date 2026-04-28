@@ -7,6 +7,9 @@ export function setupUI() {
   /* ── DOM refs ──────────────────────────────────────────── */
   const chatBox      = document.getElementById('chatBox');
   const debugBox     = document.getElementById('debugBox');
+  const avatarPanel  = document.getElementById('avatarPanel');
+  const avatarMouth  = document.getElementById('avatarMouth');
+  const avatarCaption = document.getElementById('avatarCaption');
   const startBtn     = document.getElementById('startBtn');
   const endBtn       = document.getElementById('endBtn');
   const statusDot    = document.getElementById('statusDot');
@@ -107,6 +110,7 @@ export function setupUI() {
     if (speaking && !wasSpeaking) {
       // User started speaking
       if (speakingStartCallback) speakingStartCallback();
+      setAvatarState('listening');
       if (!activeAudioBubble && isInteractionActive && !isThinking) {
         activeAudioBubble = addAudioIndicator();
       }
@@ -120,6 +124,9 @@ export function setupUI() {
           b.style.opacity   = '0.5';
         });
         activeAudioBubble = null;
+      }
+      if (isInteractionActive) {
+        setAvatarState(isThinking ? 'thinking' : 'idle');
       }
     }
   }
@@ -162,6 +169,7 @@ export function setupUI() {
       `;
       chatBox.appendChild(thinkingBubble);
       scrollChat();
+      setAvatarState('thinking');
       
       // Freeze audio indicator when thinking
       if (activeAudioBubble) {
@@ -173,6 +181,7 @@ export function setupUI() {
       }
     } else {
       removeThinking();
+      if (isInteractionActive) setAvatarState('idle');
     }
     
     updateAudioState();
@@ -181,6 +190,14 @@ export function setupUI() {
   function setInteractionActive(active) {
     isInteractionActive = active;
     
+    if (active) {
+      setAvatarVisible(true);
+      if (!isThinking) setAvatarState('idle');
+    } else {
+      setAvatarVisible(false);
+      if (avatarMouth) avatarMouth.classList.remove('talking');
+    }
+
     // Clean up audio indicator when interaction ends
     if (!active && activeAudioBubble) {
       activeAudioBubble.remove();
@@ -188,6 +205,41 @@ export function setupUI() {
     }
     
     updateAudioState();
+  }
+
+  function setAvatarVisible(visible) {
+    if (!avatarPanel) return;
+    avatarPanel.classList.toggle('avatar-visible', visible);
+  }
+
+  function setAvatarState(state, text = '') {
+    if (!avatarPanel || !avatarCaption) return;
+    avatarPanel.classList.remove('idle', 'listening', 'speaking', 'thinking', 'error');
+    avatarPanel.classList.add(state);
+    if (text) {
+      avatarCaption.textContent = text;
+    } else {
+      const labels = {
+        idle: 'AVA is ready',
+        listening: 'AVA is listening',
+        speaking: 'AVA is speaking',
+        thinking: 'AVA is thinking',
+        error: 'AVA detected an issue',
+      };
+      avatarCaption.textContent = labels[state] ?? 'AVA is ready';
+    }
+  }
+
+  function setAvatarSpeaking(active) {
+    if (!avatarMouth) return;
+    avatarMouth.classList.toggle('talking', active);
+    if (active) {
+      setAvatarState('speaking');
+    } else if (isThinking) {
+      setAvatarState('thinking');
+    } else {
+      setAvatarState('idle');
+    }
   }
 
   /* ── Debug log ─────────────────────────────────────────── */
@@ -272,6 +324,8 @@ export function setupUI() {
     setThinking,
     setAudioManager,
     setInteractionActive,
+    setAvatarState,
+    setAvatarSpeaking,
     onSpeakingStateChange,
     onSpeakingStart,
     onSpeakingEnd,

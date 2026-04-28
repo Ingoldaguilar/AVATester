@@ -140,6 +140,120 @@ button {
   padding: 20px 28px 16px;
   overflow: hidden;
   gap: 16px;
+  min-height: 0;
+}
+
+/* ── Avatar ─────────────────────────────────────────────────── */
+.avatar-panel {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 0 10px;
+}
+.avatar-panel.avatar-visible {
+  display: flex;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  gap: 14px;
+  max-width: 320px;
+  width: 100%;
+  padding: 18px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #f8fcff 0%, #ffffff 100%);
+  border: 1px solid rgba(78, 195, 224, .22);
+  box-shadow: 0 20px 50px rgba(15, 70, 100, .08);
+}
+.avatar-portrait {
+  position: relative;
+  width: 180px;
+  display: grid;
+  place-items: center;
+}
+.avatar-hair {
+  position: absolute;
+  top: 12px;
+  width: 164px;
+  height: 88px;
+  border-radius: 80px 80px 38px 38px;
+  background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+  box-shadow: inset 0 6px 0 rgba(255,255,255,.18);
+  z-index: 2;
+}
+.avatar-cheeks {
+  position: absolute;
+  top: 68px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(251, 204, 220, .8), transparent 55%), radial-gradient(circle at 70% 40%, rgba(251, 204, 220, .8), transparent 55%);
+  z-index: 1;
+}
+.avatar-face {
+  position: relative;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff 0%, #f7f4f8 100%);
+  border: 1px solid rgba(16, 185, 129, .15);
+  box-shadow: 0 12px 24px rgba(15, 70, 100, .08);
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+.avatar-eye {
+  position: absolute;
+  top: 58px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-black);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.35);
+}
+.avatar-eye.left { left: 40px; }
+.avatar-eye.right { right: 40px; }
+.avatar-mouth {
+  position: absolute;
+  bottom: 34px;
+  width: 44px;
+  height: 20px;
+  border-radius: 999px / 180px;
+  background: #0d0d0d;
+  transform-origin: center;
+  transition: transform .18s ease;
+  box-shadow: inset 0 8px 0 rgba(255,255,255,.08);
+}
+.avatar-mouth.talking {
+  animation: mouthMove .22s ease-in-out infinite;
+}
+.avatar-neck {
+  position: absolute;
+  bottom: -14px;
+  width: 76px;
+  height: 42px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #f5f1f9 0%, #e6e0ed 100%);
+  z-index: 1;
+}
+.avatar-shoulders {
+  width: 100%;
+  max-width: 240px;
+  height: 28px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #dbeafe 0%, #93c5fd 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35);
+}
+.avatar-caption {
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-muted);
+  letter-spacing: .01em;
+  max-width: 250px;
+}
+@keyframes mouthMove {
+  0%, 100% { transform: scaleX(1) scaleY(1); }
+  50%       { transform: scaleX(1.06) scaleY(0.38); }
 }
 
 /* ── Chat ───────────────────────────────────────────────────── */

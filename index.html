@@ -6,6 +6,14 @@
   <title>AVA Console — CloudConstable</title>
   <link rel="icon" type="image/x-icon" href="./img/CloudConstableFavIcon.ico" />
   <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/": "https://unpkg.com/three@0.160.0/"
+    }
+  }
+  </script>
 </head>
 
 <body>
@@ -23,6 +31,12 @@
 
   <!-- ── Main ───────────────────────────────────────────── -->
   <main class="main">
+
+    <!-- AVA avatar -->
+    <section class="avatar-panel" id="avatarPanel" aria-live="polite">
+      <div class="avatar-viewport" id="avatarViewport" aria-label="AVA 3D avatar"></div>
+      <div class="avatar-caption" id="avatarCaption">Approach to activate AVA</div>
+    </section>
 
     <!-- Chat -->
     <section class="chat" id="chatBox" aria-live="polite"></section>
